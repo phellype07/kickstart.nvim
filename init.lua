@@ -749,7 +749,24 @@ require('lazy').setup({
       {
         '<leader>f',
         function()
-          require('conform').format { async = true, lsp_format = 'fallback' }
+          require('conform').format({
+            async = true,
+            lsp_format = 'never',
+          }, function(err, did_edit)
+            local formatters = require('conform').list_formatters_to_run()
+            if did_edit then
+              vim.notify('Formatted with: ' .. table.concat(
+                vim.tbl_map(function(formatter)
+                  return formatter.name
+                end, formatters),
+                ', '
+              ), vim.log.levels.INFO, { title = 'Conform' })
+            elseif err then
+              vim.notify('Error(s) occurred during formatting:\n' .. err, vim.log.levels.ERROR, { title = 'Conform' })
+            else
+              vim.notify('No formatting changes necessary', vim.log.levels.INFO, { title = 'Conform' })
+            end
+          end)
         end,
         mode = '',
         desc = '[F]ormat buffer',
